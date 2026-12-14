@@ -352,7 +352,7 @@ export function initUI(api) {
     $('g-hero').hidden = !(inMenu && page === 'garage');
     $('t-hero').hidden = !(inMenu && page === 'tracks');
     $('sel-chip').hidden = inMenu && (page === 'garage' || page === 'tracks');
-    api.setMenuZoom(inMenu && page === 'garage' ? 0.78 : 1);
+    api.setMenuZoom(inMenu && page === 'garage' ? 0.78 : m === 'lobby' ? 0.85 : 1);
     let sx = 0, sy = 0;
     if (m === 'menu' || m === 'lobby' || m === 'results') {
       const box = m === 'menu' ? menu.querySelector('.band') : $(m === 'lobby' ? 'scr-lobby' : 'scr-results').querySelector('.panel');
@@ -371,9 +371,9 @@ export function initUI(api) {
   const stars = d => d ? '★'.repeat(d) + '☆'.repeat(4 - d) : '';
   const infoTxt = i => [i.difficulty ? DIFF[i.difficulty] : null, i.lengthM ? i.lengthM + ' m' : null].filter(Boolean).join(' · ');
   let heroId = null;
-  function decorateTracks() {
+  function decorateTracks(box = $('tracksel')) {
     const names = new Map(api.tracks().map(t => [t.id, t.name]));
-    for (const b of $('tracksel').querySelectorAll('button[data-id]')) {
+    for (const b of box.querySelectorAll('button[data-id]')) {
       if (b.dataset.deco) continue;
       b.dataset.deco = '1';
       const id = b.dataset.id;
@@ -418,6 +418,63 @@ export function initUI(api) {
   $('tracksel').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { sfx('menunext', { vol: 0.5 }); requestAnimationFrame(() => showHero(b.dataset.id)); } });
   new MutationObserver(() => { if (page === 'tracks') decorateTracks(); }).observe($('tracksel'), { childList: true });
 
+  // ---------- Sala online (Fase 3): solo presentación; la lógica de la sala sigue en main.js ----------
+  const lobby = $('scr-lobby');
+  // código: tocar para copiar (y en el celular, para compartir)
+  $('lb-copy').addEventListener('click', async () => {
+    const code = $('lobby-code').textContent.trim(); if (!code || code.includes('-')) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+    if (!ok && navigator.share) { try { await navigator.share({ text: 'Sala de Re-Volt: ' + code }); ok = true; } catch (e) {} }
+    $('lb-copied').textContent = ok ? '¡Copiado!' : 'Copialo a mano';
+    sfx('pickup', { vol: 0.4 });
+    setTimeout(() => { $('lb-copied').textContent = 'Tocá para copiar'; }, 1800);
+  });
+  // pista elegida: foto y datos (main.js escribe el nombre en #lobby-track-name)
+  function lobbyTrack() {
+    const id = api.trackId(); if (!id) return;
+    $('lb-track-img').src = api.trackPhoto(id);
+    $('lb-track-title').textContent = api.tracks().find(t => t.id === id)?.name || id;
+    api.trackInfo(id).then(i => { if (api.trackId() === id) $('lb-track-info').textContent = infoTxt(i); });
+  }
+  new MutationObserver(lobbyTrack).observe($('lobby-track-name'), { childList: true, characterData: true, subtree: true });
+  // el anfitrión abre la lista de pistas con "Cambiar"; al elegir una se cierra
+  const tf = $('lobby-track-field');
+  function setTrackList(open) {
+    tf.classList.toggle('open', open);
+    $('lb-track-change').setAttribute('aria-expanded', open);
+    $('lb-track-change').textContent = open ? 'Cerrar' : 'Cambiar';
+    if (open) { decorateTracks($('lobby-tracksel')); focusEl($('lobby-tracksel').querySelector('[aria-pressed=true]')); }
+  }
+  $('lb-track-change').addEventListener('click', () => { setTrackList(!tf.classList.contains('open')); sfx('menuupdown', { vol: 0.45 }); });
+  $('lobby-tracksel').addEventListener('click', e => { if (e.target.closest('button[data-id]')) { sfx('menunext', { vol: 0.5 }); setTrackList(false); focusEl($('lb-track-change')); } });
+  new MutationObserver(() => { if (tf.classList.contains('open')) decorateTracks($('lobby-tracksel')); }).observe($('lobby-tracksel'), { childList: true });
+  // pilotos: lugares libres hasta 8 y el contador
+  const MAX_PLAYERS = 8;
+  function lobbySlots() {
+    const ul = $('lobby-players');
+    const real = [...ul.children].filter(li => !li.classList.contains('free'));
+    real.forEach((li, i) => { li.dataset.n = i + 1; li.classList.toggle('is-ready', !!li.querySelector('.ok')); li.classList.toggle('is-me', li.textContent.includes('(vos)')); });
+    $('lb-count').textContent = real.length + '/' + MAX_PLAYERS;
+    const want = Math.max(0, MAX_PLAYERS - real.length), have = ul.querySelectorAll('li.free').length;
+    if (want === have) return;
+    ul.querySelectorAll('li.free').forEach(li => li.remove());
+    for (let i = 0; i < want; i++) { const li = document.createElement('li'); li.className = 'free'; li.dataset.n = real.length + i + 1; li.innerHTML = '<span>Lugar libre</span>'; ul.appendChild(li); }
+  }
+  new MutationObserver(lobbySlots).observe($('lobby-players'), { childList: true });
+  // recorrido de la copa: desde la pista elegida, en el orden de la lista (igual que lo arma main.js)
+  function cupRoute() {
+    const all = api.tracks(), n = Math.min(all.length, api.G.cupN || 0), ol = $('lb-cup-route');
+    ol.hidden = n < 2;
+    if (n < 2) return;
+    const i0 = Math.max(0, all.findIndex(t => t.id === api.trackId()));
+    ol.innerHTML = Array.from({ length: n }, (_, k) => all[(i0 + k) % all.length]).map(t => `<li><img alt="" loading="lazy" src="${api.trackPhoto(t.id)}"><span>${t.name}</span></li>`).join('');
+  }
+  $('cupsel').addEventListener('click', () => requestAnimationFrame(cupRoute));
+  new MutationObserver(cupRoute).observe($('lobby-cup-name'), { childList: true, characterData: true, subtree: true });
+  new MutationObserver(cupRoute).observe($('lobby-track-name'), { childList: true, characterData: true, subtree: true });
+  function onLobby() { setTrackList(false); lobbyTrack(); lobbySlots(); cupRoute(); }
+
   // ---------- Resumen de auto y pista (datos reales del juego) ----------
   function refreshSummary() {
     const car = api.carName(), trk = api.trackName();
@@ -450,6 +507,7 @@ export function initUI(api) {
       for (const el of pages) el.hidden = el.dataset.page !== page;
       goPage(page, { sound: false, back: true });
     } else if (id === 'scr-lobby' || id === 'scr-results') {
+      if (id === 'scr-lobby') onLobby();
       focusDefault($(id));
     }
     layoutScene();

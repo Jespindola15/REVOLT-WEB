@@ -402,56 +402,85 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
 
 
 <!-- SALA -->
-<section class="screen" id="scr-lobby" hidden>
-  <div class="panel">
-    <h2 class="logo" style="font-size:28px">SALA<small id="lobby-sub">PASALE ESTE CÓDIGO A TUS AMIGOS</small></h2>
-    <div class="code" id="lobby-code">-----</div>
-    <div class="field">
-      <span class="label">Pilotos</span>
-      <ul class="players" id="lobby-players"></ul>
-      <button type="button" class="btn ghost ready-btn" id="btn-ready" aria-pressed="false">Estoy listo</button>
+<section class="screen lobby" id="scr-lobby" hidden>
+  <div class="panel lb-panel">
+    <header class="lb-head">
+      <h2 class="logo">SALA<small id="lobby-sub">PASALE ESTE CÓDIGO A TUS AMIGOS</small></h2>
+      <button type="button" class="lb-code" id="lb-copy" aria-label="Copiar el código de la sala">
+        <span>Código</span><b class="code" id="lobby-code">-----</b><em id="lb-copied">Tocá para copiar</em>
+      </button>
+    </header>
+
+    <div class="lb-body">
+      <section class="lb-sec" aria-labelledby="lb-pilots">
+        <h3 id="lb-pilots">Pilotos <small id="lb-count"></small></h3>
+        <ul class="players" id="lobby-players"></ul>
+      </section>
+
+      <section class="lb-sec" aria-labelledby="lb-race">
+        <h3 id="lb-race">Carrera</h3>
+        <div class="lb-track" id="lb-track">
+          <img id="lb-track-img" alt="">
+          <span class="ts-txt"><span>Pista</span><b id="lb-track-title"></b><em id="lb-track-info"></em></span>
+          <button type="button" class="chip" id="lb-track-change" aria-expanded="false" aria-controls="lobby-track-field">Cambiar</button>
+        </div>
+        <p class="hint" id="lobby-track-name" hidden></p>
+        <div class="field lb-tracks" id="lobby-track-field">
+          <div class="tracksel" id="lobby-tracksel"></div>
+        </div>
+        <div class="lb-rules">
+          <div class="field" id="cup-field">
+            <span class="label">Modo</span>
+            <div class="lapsel" id="cupsel" data-autoselect>
+              <button type="button" data-v="0" aria-pressed="true">Una carrera</button><button type="button" data-v="3">Copa de 3</button><button type="button" data-v="4">Copa de 4</button><button type="button" data-v="99">Todas</button>
+            </div>
+          </div>
+          <div class="field" id="lap-field">
+            <span class="label">Vueltas</span>
+            <div class="lapsel" id="lapsel" data-autoselect>
+              <button type="button" data-l="1">1</button><button type="button" data-l="3" aria-pressed="true">3</button><button type="button" data-l="5">5</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint lb-cup-hint">En la copa se corren varias pistas seguidas y se suman puntos: 10, 8, 6, 5, 4, 3, 2 y 1. Si hay empate, gana el que tiene más carreras ganadas.</p>
+        <p class="hint lb-mode" id="lobby-cup-name" hidden></p>
+        <ol class="lb-route" id="lb-cup-route" hidden aria-label="Pistas de la copa, en orden"></ol>
+      </section>
+
+      <section class="lb-sec" aria-labelledby="lb-car">
+        <h3 id="lb-car">Tu auto</h3>
+        <div class="lobby-car">
+          <button type="button" class="g-arrow" id="lc-prev" aria-label="Auto anterior">◀</button>
+          <b id="lc-name"></b>
+          <button type="button" class="g-arrow" id="lc-next" aria-label="Auto siguiente">▶</button>
+        </div>
+      </section>
+
+      <section class="lb-sec" aria-labelledby="lb-chat">
+        <h3 id="lb-chat">Chat rápido <small class="kbd-hint">teclas 1 a 6</small></h3>
+        <div class="chat-btns" id="lobby-chatbtns"></div>
+        <ol class="chat-log" id="lobby-chat" aria-live="polite"></ol>
+      </section>
+
+      <details class="ctl lb-adjust">
+        <summary>Ajustes</summary>
+        <div class="field">
+          <label class="label" for="steer2">Sensibilidad de dirección <span class="steer-val">100%</span></label>
+          <input type="range" class="steer" id="steer2" min="50" max="200" step="5" value="100">
+          <div class="steer-ends"><span>Menos giro</span><span>Más giro</span></div>
+        </div>
+      </details>
     </div>
-    <div class="field" id="lobby-track-field">
-      <span class="label">Pista</span>
-      <div class="tracksel" id="lobby-tracksel"></div>
-    </div>
-    <p class="hint" id="lobby-track-name" hidden></p>
-    <div class="field">
-      <span class="label">Tu auto</span>
-      <div class="lobby-car">
-        <button type="button" class="g-arrow" id="lc-prev" aria-label="Auto anterior">‹</button>
-        <b id="lc-name"></b>
-        <button type="button" class="g-arrow" id="lc-next" aria-label="Auto siguiente">›</button>
+
+    <footer class="lb-foot">
+      <p class="status" id="lobby-status" role="status"></p>
+      <p class="hint lb-wait" id="lobby-wait" hidden>Esperando que el anfitrión arranque la carrera…</p>
+      <div class="lb-actions">
+        <button type="button" class="btn ghost ready-btn" id="btn-ready" aria-pressed="false">Estoy listo</button>
+        <button class="btn big" id="btn-start">Empezar carrera</button>
       </div>
-    </div>
-    <div class="field" id="cup-field">
-      <span class="label">Modo</span>
-      <div class="lapsel" id="cupsel" data-autoselect>
-        <button type="button" data-v="0" aria-pressed="true">Una carrera</button><button type="button" data-v="3">Copa de 3</button><button type="button" data-v="4">Copa de 4</button><button type="button" data-v="99">Todas</button>
-      </div>
-      <p class="hint">En la copa se corren varias pistas seguidas y se suman puntos: 10, 8, 6, 5, 4, 3, 2 y 1. Si hay empate, gana el que tiene más carreras ganadas.</p>
-    </div>
-    <p class="hint" id="lobby-cup-name" hidden></p>
-    <div class="field" id="lap-field">
-      <span class="label">Vueltas</span>
-      <div class="lapsel" id="lapsel" data-autoselect>
-        <button type="button" data-l="1">1</button><button type="button" data-l="3" aria-pressed="true">3</button><button type="button" data-l="5">5</button>
-      </div>
-    </div>
-    <div class="field">
-      <label class="label" for="steer2">Sensibilidad de dirección <span class="steer-val">100%</span></label>
-      <input type="range" class="steer" id="steer2" min="50" max="200" step="5" value="100">
-      <div class="steer-ends"><span>Menos giro</span><span>Más giro</span></div>
-    </div>
-    <button class="btn" id="btn-start">Empezar carrera</button>
-    <p class="hint" id="lobby-wait" hidden>Esperando que el anfitrión arranque la carrera…</p>
-    <button class="btn ghost" id="btn-leave">Salir de la sala</button>
-    <div class="field">
-      <span class="label">Chat rápido <small class="kbd-hint">(teclas 1 a 6)</small></span>
-      <div class="chat-btns" id="lobby-chatbtns"></div>
-      <ol class="chat-log" id="lobby-chat" aria-live="polite"></ol>
-    </div>
-    <p class="status" id="lobby-status"></p>
+      <button class="btn ghost lb-leave" id="btn-leave">Salir de la sala</button>
+    </footer>
   </div>
 </section>
 
