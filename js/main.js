@@ -32,7 +32,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 4, 32000);
 // En el menú el auto se corre al espacio libre al lado del panel (a la derecha; en el celular, arriba)
-let viewShift = 0, viewShiftY = 0;
+let viewShift = 0, viewShiftY = 0, heroT = 0;
+const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -229,7 +230,7 @@ function loadTrackCached(id) {
 async function setTrack(id) {
   const def = trackDef(id);
   const needLoad = !trackCache.has(def.id);
-  if (needLoad) busy('Cargando ' + def.name + '…');
+  if (needLoad) busy('Preparando pista', def.id);
   try {
     const T = await loadTrackCached(def.id);
     if (track !== T) {
@@ -310,12 +311,21 @@ function ensureCar(id) {
 }
 
 // Aviso de carga sobre el juego (para cambios de pista o de auto)
-let busyCount = 0;
-function busy(msg) {
-  busyCount += msg ? 1 : -1;
+// trackId: pantalla de carga completa con la foto de esa pista; sin pista, solo un aviso chico.
+let busyCount = 0, busyOut = 0;
+function busy(msg, trackId) {
+  busyCount = Math.max(0, busyCount + (msg ? 1 : -1));
   const el = $('busy');
-  if (msg) el.textContent = msg;
-  el.hidden = busyCount <= 0;
+  if (msg) {
+    $('busy-msg').textContent = msg;
+    if (trackId) { el.classList.add('cine'); ui?.fillLoader(trackId); }
+    clearTimeout(busyOut); el.classList.remove('out'); el.hidden = false;
+  } else if (busyCount === 0) {
+    // salida breve (no frena nada: el juego ya sigue por detrás)
+    el.classList.add('out');
+    clearTimeout(busyOut);
+    busyOut = setTimeout(() => { if (busyCount === 0) { el.hidden = true; el.classList.remove('out', 'cine'); } }, 220);
+  }
 }
 
 // Los costados de las ruedas de Re-Volt son conos que terminan en punta sobre el eje.
@@ -448,7 +458,7 @@ let spawnSeq = 0;
 async function spawnMyCar(slot = 0) {
   const seq = ++spawnSeq;
   let cd;
-  if (!carDefs.get(G.carId)?.body) { busy('Cargando auto…'); try { cd = await ensureCar(G.carId); } finally { busy(null); } }
+  if (!carDefs.get(G.carId)?.body) { busy(G.loadCtx ? 'Cargando tu auto' : 'Cargando auto…', G.loadCtx ? G.trackId : undefined); try { cd = await ensureCar(G.carId); } finally { busy(null); } }
   else cd = carDefs.get(G.carId);
   if (seq !== spawnSeq) return; // llegó otro pedido mientras cargaba
   if (G.vis) G.vis.dispose();
@@ -775,8 +785,8 @@ function startCountdown(now) {
 
 async function startPractice() {
   audio.unlock(); clearBots(); G.cup = null;
-  await setTrack(G.trackId);
-  await spawnMyCar(0);
+  G.loadCtx = { mode: 'Práctica' };
+  try { await setTrack(G.trackId); await spawnMyCar(0); } finally { G.loadCtx = null; }
   G.mode = 'practice'; G.online = false; G.laps = Infinity;
   G.myPlace = 1; G.nPlace = 1;
   loadGhost();
@@ -788,9 +798,9 @@ async function startRace(laps, grid, trackId, cup) {
   resetReady();
   G.cup = cup && Array.isArray(cup.tracks) ? cup : null;
   audio.unlock(); clearBots(); clearGhost();
-  if (trackId) await setTrack(trackId);
+  G.loadCtx = { mode: G.cup ? `Copa online · pista ${G.cup.round + 1} de ${G.cup.tracks.length}` : 'Carrera online', laps };
   const idx = Math.max(0, grid.indexOf(net.myId));
-  await spawnMyCar(idx);
+  try { if (trackId) await setTrack(trackId); await spawnMyCar(idx); } finally { G.loadCtx = null; }
   G.mode = 'race'; G.laps = laps;
   weapons.clearAll();
   show(null); startCountdown(performance.now());
@@ -844,18 +854,20 @@ function clearBots() {
 // cup: copa contra la PC en curso ({tracks, round, laps, points, bots, offline}); sin copa, una carrera suelta
 async function startBotRace(cup = null) {
   audio.unlock(); clearGhost(); G.cup = cup;
-  await setTrack(G.trackId);
+  G.loadCtx = { mode: cup ? `Copa · pista ${cup.round + 1} de ${cup.tracks.length}` : 'Carrera contra la PC', laps: cup ? cup.laps : G.botLaps };
+  try { await setTrack(G.trackId); } catch (e) { G.loadCtx = null; throw e; }
   clearBots();
-  if (!track.path) { $('menu-status').textContent = 'Esta pista no tiene recorrido para los rivales.'; return; }
+  if (!track.path) { G.loadCtx = null; $('menu-status').textContent = 'Esta pista no tiene recorrido para los rivales.'; return; }
   // rivales con autos distintos al tuyo (al azar)
   const pool = manifest.cars.map(c => c.id).filter(id => id !== G.carId && carDefs.has(id));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   // en la copa son siempre los mismos rivales (botForce: reiniciar la carrera y pruebas)
   const ids = G.botForce || cup?.bots || Array.from({ length: G.botCount }, (_, i) => pool[i % pool.length]);
   if (cup && !cup.bots) cup.bots = ids.slice();
-  busy('Cargando rivales…');
-  try { await Promise.all(ids.map(id => ensureCar(id))); } catch (e) { busy(null); $('menu-status').textContent = 'No se pudieron cargar los rivales: ' + e.message; return; }
+  busy('Cargando vehículos', G.trackId);
+  try { await Promise.all(ids.map(id => ensureCar(id))); } catch (e) { busy(null); G.loadCtx = null; $('menu-status').textContent = 'No se pudieron cargar los rivales: ' + e.message; return; }
   busy(null);
+  G.loadCtx = null;
   const D = DIFFICULTY[G.botDiff];
   G.bots = ids.map((carId, i) => {
     const cd = carDefs.get(carId);
@@ -1495,7 +1507,7 @@ const netHandlers = {
     if (net.isHost) { net.send({ t: 'track', track: G.trackId }); net.send({ t: 'cupmode', n: G.cupN }); }
   },
   onState: d => {
-    if (d.id === net?.myId) return;
+    if (!net || d.id === net.myId) return; // puede llegar un último mensaje justo después de salir de la sala
     const pl = net.players.get(d.id);
     const r = ensureRemote(d.id, d.car || pl?.car || 'rc', pl?.name);
     r.tpos = new THREE.Vector3(...d.p); r.tquat.set(...d.q); r.vel.set(...d.v);
@@ -1662,6 +1674,27 @@ function updateCamera(dt) {
   const P = { pos: G.renderPos, quat: G.renderQuat };
   const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(P.quat); fwd.y = 0;
   if (fwd.lengthSq() < 1e-4) fwd.copy(camDir); fwd.normalize();
+  if ((G.mode === 'menu' || G.mode === 'lobby') && G.menuCam === 'hero') {
+    // portada y sala: cámara baja delante del auto, en ángulo de tres cuartos, con un vaivén lento
+    // (solo cambia dónde está la cámara: el auto no se agranda)
+    heroT += dt;
+    const sc = carScale();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    const sway = REDUCE_MOTION ? 0 : Math.sin(heroT * 0.25) * 0.18;
+    // en la sala hay otros autos al costado: cámara más de frente y un poco más alta para que no lo tapen
+    const lobby = G.mode === 'lobby';
+    const a = (lobby ? 0.22 : 0.62) + sway * (lobby ? 0.5 : 1); // ángulo desde el frente
+    const dist = (lobby ? 190 : 158) * sc, h = (lobby ? 52 : 30) * sc;
+    const want = P.pos.clone().addScaledVector(fwd, Math.cos(a) * dist).addScaledVector(right, Math.sin(a) * dist).add(new THREE.Vector3(0, h, 0));
+    // se mira un poco por debajo del auto: así queda más arriba en la pantalla, por encima de las tarjetas
+    const look = P.pos.clone().add(new THREE.Vector3(0, (G.mode === 'lobby' ? -6 : -18) * sc, 0));
+    const k = 1 - Math.exp(-dt * 5);
+    if (!camInit) { camPos.copy(want); camLook.copy(look); camInit = true; }
+    camPos.lerp(want, k); camLook.lerp(look, k);
+    camDir.copy(fwd); camY = P.pos.y; camDist = 0;
+    camera.position.copy(camPos); camera.lookAt(camLook);
+    return;
+  }
   if (G.mode === 'menu' || G.mode === 'lobby' || G.mode === 'results') {
     orbit += dt * 0.35;
     const sc = carScale() * (G.menuZoom || 1); // en el garage la cámara se acerca al auto
@@ -2013,12 +2046,19 @@ async function boot() {
       await weapons.init(BASE, manifest.fx);
       if (manifest.fx?.fxpage2) document.documentElement.style.setProperty('--wicons', `url("${BASE}${manifest.fx.fxpage2}")`);
     } catch (e) { console.warn('Sin armas:', e); }
-    $('loadmsg').textContent = 'Autos';
-    await Promise.all(manifest.cars.map(loadCarParams));
+    // progreso real: cuántos autos ya se leyeron (después, la pista no tiene progreso medible)
+    let nCars = 0;
+    const bar = $('ld-bar');
+    bar.classList.add('det');
+    const carStep = () => { nCars++; $('loadmsg').textContent = `Cargando autos · ${nCars} de ${manifest.cars.length}`; bar.style.setProperty('--p', nCars / manifest.cars.length); };
+    $('loadmsg').textContent = `Cargando autos · 0 de ${manifest.cars.length}`;
+    await Promise.all(manifest.cars.map(c => loadCarParams(c).then(carStep)));
+    bar.classList.remove('det');
     if (!carDefs.has(G.carId)) G.carId = manifest.cars[0].id;
     if (!manifest.tracks.some(t => t.id === G.trackId)) G.trackId = manifest.tracks[0].id;
-    $('loadmsg').textContent = 'Pista: ' + trackDef(G.trackId).name;
+    $('loadmsg').textContent = 'Preparando pista · ' + trackDef(G.trackId).name;
     await setTrack(G.trackId);
+    $('loadmsg').textContent = 'Cargando tu auto';
     await ensureCar(G.carId);
     $('name').value = G.name;
     setSteerSens(G.steerSens);
@@ -2028,7 +2068,8 @@ async function boot() {
     updateRecordLabels();
     await spawnMyCar(0);
     G.mode = 'menu'; show('scr-menu');
-    $('loading').hidden = true;
+    $('loading').classList.add('out');
+    setTimeout(() => { $('loading').hidden = true; }, 240);
     // solo para pruebas: simula a los rivales más rápido que el tiempo real, sin dibujar
     window.__simBots = (sec, now, log) => {
       const n = Math.round(sec * 60);
@@ -2070,7 +2111,7 @@ ui = initUI({
   trackInfo: id => trackInfo(BASE, trackDef(id)),
   trackPhoto: id => BASE + 'tracks/' + id + '/preview.jpg', // foto de la pista (pantalla de carga del juego)
   recordText: id => { const r = records.get(id); return r ? { lap: fmt(r.lap), car: carDefs.get(r.car)?.params.name || r.car, name: r.name } : null; },
-  setViewShift, setMenuZoom: z => { G.menuZoom = z; },
+  setViewShift, setMenuZoom: z => { G.menuZoom = z; }, setMenuCam: c => { G.menuCam = c; },
 });
 requestAnimationFrame(frame);
 boot();

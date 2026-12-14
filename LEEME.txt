@@ -42,10 +42,13 @@ podés cambiar de auto.
 EL MENÚ
 -------
 El menú principal tiene CARRERA (contra la PC), MULTIJUGADOR, PRÁCTICA,
-GARAGE y OPCIONES. Se maneja con el mouse, con el teclado (↑ ↓ para elegir,
-← → para cambiar una opción, Enter para aceptar, Esc para volver) o con el
-joystick (cruceta o palanca, A acepta, B vuelve). Tu nombre se escribe en la
-patente de abajo.
+GARAGE y OPCIONES, como cinco tarjetas abajo de la pantalla con tu auto en
+grande en el medio. Se maneja con el mouse, con el teclado (← → para elegir
+tarjeta, Enter para aceptar, Esc para volver) o con el joystick (cruceta o
+palanca, A acepta, B vuelve). La barra de abajo siempre muestra las teclas
+que sirven en esa pantalla. Tu nombre se escribe arriba a la derecha (el
+engranaje lleva a OPCIONES). Dentro de los submenús ↑ ↓ eligen y ← → cambian
+una opción.
 CARRERA y PRÁCTICA te llevan paso a paso: 1 AUTO (el garage, con el auto de
 verdad girando y su ficha técnica) → 2 PISTA (cada pista con la forma del
 circuito, dificultad, largo, bonus, atajos y récord) → 3 REGLAS o SALIDA.
@@ -60,8 +63,19 @@ PAUSA: con Esc (o Start del joystick, o el botón ❚❚ arriba en el celular).
 - Online la carrera NO se frena (los demás siguen corriendo): se abre un menú
   encima y tu auto queda frenado mientras está abierto.
 
-En la sala online, el que la crea elige la pista y a los demás se les cambia
-sola. Las pistas y los autos se bajan recién cuando se eligen.
+La SALA ONLINE tiene tres zonas: a la izquierda los 8 lugares de pilotos
+(nombre, auto, quién es el anfitrión y quién está listo), en el medio tu auto
+en grande con las flechas para cambiarlo, y a la derecha la pista (foto,
+nombre, largo), el modo (una carrera o copa) y las vueltas. Arriba está el
+código con el botón "Copiar código"; abajo, Salir, las frases rápidas, Listo
+y Largar. El que crea la sala elige pista, modo y vueltas y a los demás se
+les cambia solo. El "?" al lado del modo explica cómo funciona la copa.
+Las pistas y los autos se bajan recién cuando se eligen.
+
+PANTALLA DE CARGA: muestra la foto de la pista oscurecida, su nombre, el modo,
+las vueltas y el largo, y lo que se está cargando de verdad (pista, autos).
+La barra solo marca un porcentaje cuando se puede medir (al abrir el juego,
+contando los autos); si no, se mueve sin número.
 
 
 CÓMO SUBIRLO PARA JUGAR CON TUS AMIGOS (5 minutos, gratis)

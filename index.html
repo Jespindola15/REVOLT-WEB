@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Re-Volt Barrio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 /* Concepto: caja de juguete RC — paneles azul tinta con borde amarillo eléctrico sobre la pista en vivo. Un solo tema oscuro a propósito. */
 :root {
-  --ink: #12162b;
-  --ink-2: #1c2242;
-  --ink-3: #2a3260;
-  --volt: #ffd23f;
-  --coral: #ff5a36;
-  --paper: #f3f5fa;
-  --muted: #a9b0cf;
-  --good: #4ade80;
-  --display: 'Bungee', 'Impact', 'Arial Black', sans-serif;
-  --body: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --ink: #10131f;
+  --ink-2: #1b2030;
+  --ink-3: #2c3347;
+  --volt: #ffd136;
+  --coral: #f43c35;
+  --paper: #f4f5fa;
+  --muted: #a3aac0;
+  --good: #46d98b;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+  --body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -212,25 +212,55 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
 <body>
 <canvas id="view"></canvas>
 
+<svg class="defs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="lg-bolt" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f43c35" stop-opacity=".15"/><stop offset=".3" stop-color="#f43c35"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient>
+  </defs>
+  <!-- Logo original: rayos de velocidad, RE-VOLT en itálica gruesa y la bajada en una placa negra -->
+  <symbol id="logo-rv" viewBox="0 0 520 190">
+    <path d="M0 132 L176 64 L158 90 L318 34 L300 60 L500 4 L308 104 L326 78 L150 138 L170 112 Z" fill="url(#lg-bolt)"/><path d="M30 64 L250 22 L238 34 L60 74 Z" fill="#f43c35" opacity=".85"/>
+    <path d="M60 150 L420 104 L404 122 L120 158 Z" fill="#ffd136"/>
+    <text x="262" y="114" text-anchor="middle" transform="skewX(-12)" font-family="'Barlow Condensed', Impact, sans-serif" font-style="italic" font-weight="900" font-size="112" letter-spacing="-2" fill="#f4f5fa" stroke="#10131f" stroke-width="10" stroke-linejoin="round" paint-order="stroke">RE-VOLT</text>
+    <g transform="rotate(-6 300 160)">
+      <path d="M142 146 H452 L440 176 H130 Z" fill="#10131f"/>
+      <text x="291" y="169" text-anchor="middle" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-style="italic" font-weight="800" font-size="23" letter-spacing="2" fill="#f4f5fa">TOYS IN THE HOOD · WEB</text>
+    </g>
+  </symbol>
+  <symbol id="ic-flag" viewBox="0 0 40 40"><path d="M8 36V5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8 6c6-3 11 3 17 0s9-1 9-1v16s-4-2-9 1-11-3-17 0z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 6c3-1.5 5.5 0 8 .8v5.5c-2.6-.8-5-2.2-8-.7zM16 12.3c3 1 6 1.2 9-.3v5.4c-3 1.5-6 1.3-9 .3zM25 6c3-1.6 6-1.4 9-1v5.5c-3-.4-6-.6-9 1zM8 17c3-1.5 5.5 0 8 .7v5c-2.5-.8-5-2.2-8-.7zM25 17.4c3-1.6 6-1.4 9-1V21c-3-.4-6-.4-9 1.3z" fill="currentColor"/></symbol>
+  <symbol id="ic-people" viewBox="0 0 40 40"><circle cx="20" cy="13" r="6" fill="currentColor"/><path d="M8 33c0-7 5-11 12-11s12 4 12 11z" fill="currentColor"/><circle cx="8.5" cy="16" r="4.2" fill="currentColor" opacity=".75"/><circle cx="31.5" cy="16" r="4.2" fill="currentColor" opacity=".75"/><path d="M1 31c0-5 3-8 8-8 1.6 0 3 .3 4 .9-2.8 2-4.4 4.6-4.9 7.1zM39 31c0-5-3-8-8-8-1.6 0-3 .3-4 .9 2.8 2 4.4 4.6 4.9 7.1z" fill="currentColor" opacity=".75"/></symbol>
+  <symbol id="ic-timer" viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 4h10M20 4v5M31 10l2.5-2.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M20 22l6-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="ic-car" viewBox="0 0 40 40"><path d="M5 26v-5l4-7c1-1.7 2.6-2.5 4.6-2.5h12.8c2 0 3.6.8 4.6 2.5l4 7v5c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M10.5 19l3-5h13l3 5z" fill="currentColor" opacity=".8"/><circle cx="11.5" cy="28.5" r="3.6" fill="currentColor"/><circle cx="28.5" cy="28.5" r="3.6" fill="currentColor"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="5.9 5.9"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="7"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 40 40"><circle cx="20" cy="14" r="7.5" fill="currentColor"/><path d="M5 37c0-8.5 6.5-14 15-14s15 5.5 15 14z" fill="currentColor"/></symbol>
+</svg>
 <div id="loading">
-  <div class="ld"><div class="logo">RE-VOLT<small>TOYS IN THE HOOD · WEB</small></div><div class="ld-bar"><i></i></div><p id="loadmsg">Pista y autos</p></div>
+  <svg class="ld-logo" role="img" aria-label="Re-Volt · Toys in the Hood · Web"><use href="#logo-rv"/></svg>
+  <div class="ld-foot">
+    <p class="ld-state" id="loadmsg" role="status">Preparando</p>
+    <div class="ld-bar" id="ld-bar"><i></i></div>
+  </div>
 </div>
 
 <!-- MENÚ PRINCIPAL: una pantalla por sección (las maneja js/ui.js) -->
 <section class="screen" id="scr-menu" hidden>
+    <div class="page home" id="pg-home" data-page="home">
+    <h1 class="home-logo"><svg role="img" aria-label="Re-Volt · Toys in the Hood · Web"><use href="#logo-rv"/></svg></h1>
+    <div class="profile">
+      <svg class="pf-avatar" aria-hidden="true"><use href="#ic-user"/></svg>
+      <label class="pf-name"><input type="text" id="name" maxlength="16" autocomplete="off" placeholder="Piloto" spellcheck="false" aria-label="Tu nombre de piloto"><small>Piloto</small></label>
+      <button type="button" class="pf-gear" data-go="options" aria-label="Opciones"><svg aria-hidden="true"><use href="#ic-gear"/></svg></button>
+    </div>
+    <nav class="mm mm-h" aria-label="Menú principal">
+      <button type="button" class="mm-item" data-go="race" data-default><svg class="ic" aria-hidden="true"><use href="#ic-flag"/></svg><b>Carrera</b><small>Contra la computadora</small></button>
+      <button type="button" class="mm-item" data-go="multi"><svg class="ic" aria-hidden="true"><use href="#ic-people"/></svg><b>Multijugador</b><small>Online con amigos</small></button>
+      <button type="button" class="mm-item" data-go="practice"><svg class="ic" aria-hidden="true"><use href="#ic-timer"/></svg><b>Práctica</b><small>Solo vos y tu fantasma</small></button>
+      <button type="button" class="mm-item" data-go="garage"><svg class="ic" aria-hidden="true"><use href="#ic-car"/></svg><b>Garage</b><small id="mm-garage-sub">Elegí tu auto</small></button>
+      <button type="button" class="mm-item" data-go="options"><svg class="ic" aria-hidden="true"><use href="#ic-gear"/></svg><b>Opciones</b><small>Sonido, controles y pantalla</small></button>
+    </nav>
+  </div>
   <div class="band">
     <!-- INICIO -->
-    <div class="page" id="pg-home" data-page="home">
-      <h1 class="logo">RE-VOLT<small>TOYS IN THE HOOD · WEB</small></h1>
-      <nav class="mm" aria-label="Menú principal">
-        <button type="button" class="mm-item" data-go="race" data-default><b>Carrera</b><small>Contra la computadora</small></button>
-        <button type="button" class="mm-item" data-go="multi"><b>Multijugador</b><small>Online con amigos</small></button>
-        <button type="button" class="mm-item" data-go="practice"><b>Práctica</b><small>Solo vos y tu fantasma</small></button>
-        <button type="button" class="mm-item" data-go="garage"><b>Garage</b><small id="mm-garage-sub">Elegí tu auto</small></button>
-        <button type="button" class="mm-item" data-go="options"><b>Opciones</b><small>Sonido, controles y pantalla</small></button>
-      </nav>
-      <label class="plate"><span>Piloto</span><input type="text" id="name" maxlength="16" autocomplete="off" placeholder="Piloto" spellcheck="false"></label>
-    </div>
+
 
     <!-- CARRERA CONTRA LA PC -->
     <div class="page" id="pg-race" data-page="race" hidden>
@@ -380,7 +410,7 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
 
     <p class="status" id="menu-status" role="status"></p>
   </div>
-  <div class="navhint" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> aceptar</span><span><kbd>Esc</kbd> volver</span><span class="pad">Joystick: <kbd>A</kbd> aceptar <kbd>B</kbd> volver</span></div>
+  <div class="navhint" id="navhint" aria-hidden="true"></div>
   <div class="sel-chip" id="sel-chip" aria-live="polite"></div>
   <!-- Garage: el auto 3D de la escena es el protagonista; acá solo el nombre y las flechas -->
   <div class="g-hero" id="g-hero" hidden>
@@ -403,65 +433,57 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
 
 <!-- SALA -->
 <section class="screen lobby" id="scr-lobby" hidden>
-  <div class="panel lb-panel">
-    <header class="lb-head">
-      <h2 class="logo">SALA<small id="lobby-sub">PASALE ESTE CÓDIGO A TUS AMIGOS</small></h2>
-      <button type="button" class="lb-code" id="lb-copy" aria-label="Copiar el código de la sala">
-        <span>Código</span><b class="code" id="lobby-code">-----</b><em id="lb-copied">Tocá para copiar</em>
-      </button>
+  <div class="lb2">
+    <header class="lb-top">
+      <h2 class="logo lb-title">SALA ONLINE<small id="lobby-sub">PASALE ESTE CÓDIGO A TUS AMIGOS</small></h2>
+      <div class="lb-codebox"><span>Código de sala</span><b class="code" id="lobby-code">-----</b></div>
+      <button type="button" class="lb-copy" id="lb-copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 16V5a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><em id="lb-copied">Copiar código</em></button>
     </header>
 
-    <div class="lb-body">
-      <section class="lb-sec" aria-labelledby="lb-pilots">
-        <h3 id="lb-pilots">Pilotos <small id="lb-count"></small></h3>
-        <ul class="players" id="lobby-players"></ul>
-      </section>
+    <aside class="lb-zone lb-left" aria-labelledby="lb-pilots">
+      <h3 id="lb-pilots">Pilotos <small id="lb-count"></small></h3>
+      <ul class="players" id="lobby-players"></ul>
+    </aside>
 
-      <section class="lb-sec" aria-labelledby="lb-race">
-        <h3 id="lb-race">Carrera</h3>
-        <div class="lb-track" id="lb-track">
-          <img id="lb-track-img" alt="">
-          <span class="ts-txt"><span>Pista</span><b id="lb-track-title"></b><em id="lb-track-info"></em></span>
-          <button type="button" class="chip" id="lb-track-change" aria-expanded="false" aria-controls="lobby-track-field">Cambiar</button>
-        </div>
-        <p class="hint" id="lobby-track-name" hidden></p>
-        <div class="field lb-tracks" id="lobby-track-field">
-          <div class="tracksel" id="lobby-tracksel"></div>
-        </div>
-        <div class="lb-rules">
-          <div class="field" id="cup-field">
-            <span class="label">Modo</span>
-            <div class="lapsel" id="cupsel" data-autoselect>
-              <button type="button" data-v="0" aria-pressed="true">Una carrera</button><button type="button" data-v="3">Copa de 3</button><button type="button" data-v="4">Copa de 4</button><button type="button" data-v="99">Todas</button>
-            </div>
-          </div>
-          <div class="field" id="lap-field">
-            <span class="label">Vueltas</span>
-            <div class="lapsel" id="lapsel" data-autoselect>
-              <button type="button" data-l="1">1</button><button type="button" data-l="3" aria-pressed="true">3</button><button type="button" data-l="5">5</button>
-            </div>
-          </div>
-        </div>
-        <p class="hint lb-cup-hint">En la copa se corren varias pistas seguidas y se suman puntos: 10, 8, 6, 5, 4, 3, 2 y 1. Si hay empate, gana el que tiene más carreras ganadas.</p>
-        <p class="hint lb-mode" id="lobby-cup-name" hidden></p>
-        <ol class="lb-route" id="lb-cup-route" hidden aria-label="Pistas de la copa, en orden"></ol>
-      </section>
-
-      <section class="lb-sec" aria-labelledby="lb-car">
-        <h3 id="lb-car">Tu auto</h3>
+    <div class="lb-center">
+      <ol class="chat-log" id="lobby-chat" aria-live="polite" aria-label="Mensajes de la sala"></ol>
+      <div class="lb-carsel">
+        <span class="lb-carlabel">Tu auto</span>
         <div class="lobby-car">
           <button type="button" class="g-arrow" id="lc-prev" aria-label="Auto anterior">◀</button>
           <b id="lc-name"></b>
           <button type="button" class="g-arrow" id="lc-next" aria-label="Auto siguiente">▶</button>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <section class="lb-sec" aria-labelledby="lb-chat">
-        <h3 id="lb-chat">Chat rápido <small class="kbd-hint">teclas 1 a 6</small></h3>
-        <div class="chat-btns" id="lobby-chatbtns"></div>
-        <ol class="chat-log" id="lobby-chat" aria-live="polite"></ol>
-      </section>
-
+    <aside class="lb-zone lb-right" aria-labelledby="lb-race">
+      <h3 id="lb-race">Carrera</h3>
+      <div class="lb-track" id="lb-track">
+        <img id="lb-track-img" alt="">
+        <span class="ts-txt"><span>Pista</span><b id="lb-track-title"></b><em id="lb-track-info"></em></span>
+      </div>
+      <button type="button" class="chip lb-change" id="lb-track-change" aria-expanded="false" aria-controls="lobby-track-field">Cambiar circuito</button>
+      <p class="hint" id="lobby-track-name" hidden></p>
+      <div class="field lb-tracks" id="lobby-track-field">
+        <div class="lb-tracks-head"><span>Elegí el circuito</span></div>
+        <div class="tracksel" id="lobby-tracksel"></div>
+      </div>
+      <div class="field" id="cup-field">
+        <span class="label">Modo <button type="button" class="lb-help" aria-describedby="lb-cup-help" aria-label="Cómo funciona la copa">?</button></span>
+        <div class="lapsel" id="cupsel" data-autoselect>
+          <button type="button" data-v="0" aria-pressed="true">Una carrera</button><button type="button" data-v="3">Copa de 3</button><button type="button" data-v="4">Copa de 4</button><button type="button" data-v="99">Todas</button>
+        </div>
+        <p class="lb-cup-help" id="lb-cup-help" role="tooltip">En la copa se corren varias pistas seguidas, empezando por la elegida y siguiendo el orden de la lista. Puntos: 10, 8, 6, 5, 4, 3, 2 y 1. Si hay empate, gana el que tiene más carreras ganadas.</p>
+      </div>
+      <div class="field" id="lap-field">
+        <span class="label">Vueltas</span>
+        <div class="lapsel" id="lapsel" data-autoselect>
+          <button type="button" data-l="1">1</button><button type="button" data-l="3" aria-pressed="true">3</button><button type="button" data-l="5">5</button>
+        </div>
+      </div>
+      <p class="hint lb-mode" id="lobby-cup-name" hidden></p>
+      <ol class="lb-route" id="lb-cup-route" hidden aria-label="Pistas de la copa, en orden"></ol>
       <details class="ctl lb-adjust">
         <summary>Ajustes</summary>
         <div class="field">
@@ -470,16 +492,17 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
           <div class="steer-ends"><span>Menos giro</span><span>Más giro</span></div>
         </div>
       </details>
-    </div>
+    </aside>
 
-    <footer class="lb-foot">
-      <p class="status" id="lobby-status" role="status"></p>
-      <p class="hint lb-wait" id="lobby-wait" hidden>Esperando que el anfitrión arranque la carrera…</p>
-      <div class="lb-actions">
+    <footer class="lb-bottom">
+      <button class="btn ghost lb-leave" id="btn-leave">Salir</button>
+      <div class="lb-chatbar"><span class="lb-chatlabel">Chat <small>1–6</small></span><div class="chat-btns" id="lobby-chatbtns"></div></div>
+      <div class="lb-go">
+        <p class="status" id="lobby-status" role="status"></p>
+        <p class="hint lb-wait" id="lobby-wait" hidden>Esperando que el anfitrión arranque…</p>
         <button type="button" class="btn ghost ready-btn" id="btn-ready" aria-pressed="false">Estoy listo</button>
-        <button class="btn big" id="btn-start">Empezar carrera</button>
+        <button class="btn" id="btn-start">Empezar carrera</button>
       </div>
-      <button class="btn ghost lb-leave" id="btn-leave">Salir de la sala</button>
     </footer>
   </div>
 </section>
@@ -499,7 +522,16 @@ input[type=text]:focus { border-color: var(--volt); outline: none; }
   </div>
 </section>
 
-<div id="busy" hidden>Cargando…</div>
+<!-- Carga: pantalla completa con la foto de la pista (o un aviso chico si es solo un auto en el menú) -->
+<div id="busy" hidden aria-live="polite">
+  <div class="ld-bg" id="busy-bg"></div>
+  <svg class="ld-logo" aria-hidden="true"><use href="#logo-rv"/></svg>
+  <div class="ld-foot">
+    <div class="ld-track"><b id="busy-track"></b><em id="busy-info"></em></div>
+    <p class="ld-state" id="busy-msg">Cargando…</p>
+    <div class="ld-bar"><i></i></div>
+  </div>
+</div>
 
 <!-- PAUSA (práctica y contra la PC: se frena todo) / MENÚ (online: la carrera sigue) -->
 <div id="pause" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">

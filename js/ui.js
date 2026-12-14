@@ -30,7 +30,9 @@ export function initUI(api) {
     if (!back && p !== page && page !== 'home') stack.push(page);
     if (p === 'home') stack = [];
     page = p;
+    menu.dataset.page = p;
     for (const el of pages) el.hidden = el.dataset.page !== p;
+    navHint();
     const cur = pageEl();
     // las opciones son una sola: se mudan a la página que se abre (menú o pausa)
     const os = cur.querySelector('.opt-slot');
@@ -103,7 +105,10 @@ export function initUI(api) {
 
   // movimiento espacial: el elemento más cercano en esa dirección (sirve para listas, grillas y filas)
   function move(dir, root) {
-    const list = focusables(root); if (!list.length) return false;
+    let list = focusables(root); if (!list.length) return false;
+    // en la portada, ← → recorren solo las tarjetas (no saltan al perfil de arriba)
+    const hzc = root.querySelector('.mm-h');
+    if (hzc && (dir === 'left' || dir === 'right') && hzc.contains(document.activeElement)) list = list.filter(el => hzc.contains(el));
     const cur = document.activeElement;
     if (!list.includes(cur)) { focusEl(defaultIn(root) || list[0], true); return true; }
     const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -125,7 +130,9 @@ export function initUI(api) {
       if (score < bs) { bs = score; best = el; }
     }
     // en las listas del menú principal y la pausa se da la vuelta
-    if (!best && (dir === 'up' || dir === 'down') && root.querySelector('.mm')) best = dir === 'down' ? list[0] : list[list.length - 1];
+    const hz = root.querySelector('.mm-h');
+    if (!best && hz && (dir === 'left' || dir === 'right') && hz.contains(cur)) { const cards = [...hz.querySelectorAll('.mm-item')]; best = dir === 'right' ? cards[0] : cards[cards.length - 1]; }
+    if (!best && !hz && (dir === 'up' || dir === 'down') && root.querySelector('.mm')) best = dir === 'down' ? list[0] : list[list.length - 1];
     if (!best) return false;
     focusEl(best, true);
     return true;
@@ -344,6 +351,15 @@ export function initUI(api) {
     syncOptions(); sfx('menuupdown', { vol: 0.5 });
   });
 
+  // ---------- Ayuda de controles abajo, según la pantalla ----------
+  function navHint() {
+    const el = $('navhint'); if (!el) return;
+    const pad = '<span class="pad">Joystick <kbd>A</kbd> aceptar <kbd>B</kbd> volver</span>';
+    el.innerHTML = page === 'home'
+      ? '<span class="brand">RE-VOLT WEB EDITION</span><span><kbd>←</kbd><kbd>→</kbd> Navegar</span><span><kbd>Enter</kbd> Seleccionar</span>' + pad
+      : '<span><kbd>↑</kbd><kbd>↓</kbd> Elegir</span><span><kbd>Enter</kbd> Aceptar</span><span><kbd>Esc</kbd> Volver</span>' + pad;
+  }
+
   // ---------- Escena 3D detrás del menú: el auto/pista quedan en el espacio libre al lado del panel ----------
   const wide = () => matchMedia('(min-width: 641px)').matches;
   function layoutScene() {
@@ -352,16 +368,19 @@ export function initUI(api) {
     $('g-hero').hidden = !(inMenu && page === 'garage');
     $('t-hero').hidden = !(inMenu && page === 'tracks');
     $('sel-chip').hidden = inMenu && (page === 'garage' || page === 'tracks');
-    api.setMenuZoom(inMenu && page === 'garage' ? 0.78 : m === 'lobby' ? 0.85 : 1);
+    api.setMenuZoom(inMenu && page === 'garage' ? 0.78 : 1);
+    // portada y sala: cámara baja, de frente y de tres cuartos, con el auto al centro
+    api.setMenuCam?.((inMenu && page === 'home') || m === 'lobby' ? 'hero' : 'orbit');
     let sx = 0, sy = 0;
     if (m === 'menu' || m === 'lobby' || m === 'results') {
       const box = m === 'menu' ? menu.querySelector('.band') : $(m === 'lobby' ? 'scr-lobby' : 'scr-results').querySelector('.panel');
-      if (box && visible(box)) {
+      if (box && visible(box) && !(m === 'menu' && page === 'home') && m !== 'lobby') {
         // medidas sin las animaciones de entrada (offset* no incluye transform)
         if (wide()) sx = (box.offsetLeft + box.offsetWidth) / 2;
         else if (m === 'menu') sy = Math.max(0, box.offsetHeight / 2); // panel abajo: la escena se ve arriba
       }
     }
+    if (m === 'lobby' && !matchMedia('(min-width: 901px)').matches) sy = innerHeight * 0.2; // sala en el celular: el auto arriba
     api.setViewShift(sx, sy);
   }
   window.addEventListener('resize', () => layoutScene());
@@ -427,8 +446,9 @@ export function initUI(api) {
     try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
     if (!ok && navigator.share) { try { await navigator.share({ text: 'Sala de Re-Volt: ' + code }); ok = true; } catch (e) {} }
     $('lb-copied').textContent = ok ? '¡Copiado!' : 'Copialo a mano';
+    $('lb-copy').classList.toggle('done', ok);
     sfx('pickup', { vol: 0.4 });
-    setTimeout(() => { $('lb-copied').textContent = 'Tocá para copiar'; }, 1800);
+    setTimeout(() => { $('lb-copied').textContent = 'Copiar código'; $('lb-copy').classList.remove('done'); }, 1800);
   });
   // pista elegida: foto y datos (main.js escribe el nombre en #lobby-track-name)
   function lobbyTrack() {
@@ -443,7 +463,7 @@ export function initUI(api) {
   function setTrackList(open) {
     tf.classList.toggle('open', open);
     $('lb-track-change').setAttribute('aria-expanded', open);
-    $('lb-track-change').textContent = open ? 'Cerrar' : 'Cambiar';
+    $('lb-track-change').textContent = open ? 'Cerrar' : 'Cambiar circuito';
     if (open) { decorateTracks($('lobby-tracksel')); focusEl($('lobby-tracksel').querySelector('[aria-pressed=true]')); }
   }
   $('lb-track-change').addEventListener('click', () => { setTrackList(!tf.classList.contains('open')); sfx('menuupdown', { vol: 0.45 }); });
@@ -473,6 +493,8 @@ export function initUI(api) {
   $('cupsel').addEventListener('click', () => requestAnimationFrame(cupRoute));
   new MutationObserver(cupRoute).observe($('lobby-cup-name'), { childList: true, characterData: true, subtree: true });
   new MutationObserver(cupRoute).observe($('lobby-track-name'), { childList: true, characterData: true, subtree: true });
+  // ayuda de la copa: al pasar el mouse o con el foco (CSS); en el celular, tocando el "?"
+  document.querySelector('#cup-field .lb-help').addEventListener('click', e => { e.preventDefault(); $('cup-field').classList.toggle('help-open'); });
   function onLobby() { setTrackList(false); lobbyTrack(); lobbySlots(); cupRoute(); }
 
   // ---------- Resumen de auto y pista (datos reales del juego) ----------
@@ -513,5 +535,19 @@ export function initUI(api) {
     layoutScene();
   }
 
-  return { onShow, openPause, refreshSummary, isPaused: () => !pause.hidden };
+  // ---------- Pantalla de carga de una pista: foto real, nombre y datos que estén disponibles ----------
+  function fillLoader(id) {
+    const name = api.tracks().find(t => t.id === id)?.name || id;
+    $('busy-bg').style.backgroundImage = `url("${api.trackPhoto(id)}")`;
+    $('busy-track').textContent = name;
+    const ctx = api.G.loadCtx;
+    const base = [ctx?.mode, ctx?.laps && isFinite(ctx.laps) ? ctx.laps + (ctx.laps === 1 ? ' vuelta' : ' vueltas') : null];
+    $('busy-info').textContent = base.filter(Boolean).join(' · ');
+    api.trackInfo(id).then(i => {
+      if ($('busy-track').textContent !== name || !i.lengthM) return;
+      $('busy-info').textContent = [...base, i.lengthM + ' m'].filter(Boolean).join(' · ');
+    });
+  }
+
+  return { onShow, openPause, refreshSummary, fillLoader, isPaused: () => !pause.hidden };
 }
